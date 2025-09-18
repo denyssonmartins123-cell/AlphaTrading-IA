@@ -4,7 +4,11 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { ExternalLink, Users } from 'lucide-react';
 
-export const AlphaHeader = () => {
+interface AlphaHeaderProps {
+  onButtonClick: () => void;
+}
+
+export const AlphaHeader = ({ onButtonClick }: AlphaHeaderProps) => {
   const [activeUsers, setActiveUsers] = useState(0);
 
   useEffect(() => {
@@ -39,7 +43,7 @@ export const AlphaHeader = () => {
             </h1>
             <p className="text-lg text-muted-foreground">Análises com Inteligência Artificial</p>
         </div>
-        <Button asChild className="shadow-[0_0_15px_hsl(var(--primary)/0.5)] mt-4">
+        <Button asChild className="shadow-[0_0_15px_hsl(var(--primary)/0.5)] mt-4" onClick={onButtonClick}>
             <a href="https://traderoom.broker7k.com" target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="mr-2 h-4 w-4" />
                 Abrir Corretora

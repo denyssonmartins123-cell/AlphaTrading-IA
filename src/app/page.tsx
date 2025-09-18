@@ -167,6 +167,7 @@ export default function Home() {
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
+    playSound('click');
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const file = e.dataTransfer.files[0];
       const reader = new FileReader();
@@ -219,12 +220,12 @@ export default function Home() {
         }}
       />
       <div className="relative z-10 flex flex-col min-h-screen">
-        <AlphaHeader />
+        <AlphaHeader onButtonClick={() => playSound('click')} />
         <main className="flex-1 flex flex-col items-center p-4 text-center">
           <Tabs defaultValue="analysis" className="w-full max-w-2xl mx-auto">
             <TabsList className="grid w-full grid-cols-2 bg-card/50 backdrop-blur-sm border-primary/50">
-              <TabsTrigger value="analysis">Análise de IA</TabsTrigger>
-              <TabsTrigger value="ranking">Ranking Diário</TabsTrigger>
+              <TabsTrigger value="analysis" onClick={() => playSound('click')}>Análise de IA</TabsTrigger>
+              <TabsTrigger value="ranking" onClick={() => playSound('click')}>Ranking Diário</TabsTrigger>
             </TabsList>
             <TabsContent value="analysis" className="mt-6">
               <div className="w-full flex flex-col items-center gap-8">
@@ -244,6 +245,7 @@ export default function Home() {
                     <label
                       htmlFor="imageUpload"
                       className="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed border-primary/50 rounded-lg cursor-pointer hover:bg-primary/10 transition-colors"
+                      onClick={() => playSound('click')}
                     >
                       {image ? (
                         <Image
