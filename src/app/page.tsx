@@ -89,7 +89,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground overflow-hidden">
       <div 
-        className="absolute inset-0 w-full h-full grid-background"
+        className="grid-background"
       />
       <div 
         className="absolute inset-0 w-full h-full"

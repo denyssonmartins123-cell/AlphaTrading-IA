@@ -91,10 +91,10 @@ body {
 
 @keyframes grid-scroll {
   0% {
-    transform: translateY(0);
+    transform: translateY(calc(-50%));
   }
   100% {
-    transform: translateY(-50%);
+    transform: translateY(0);
   }
 }
 
@@ -104,4 +104,8 @@ body {
     linear-gradient(to right, hsl(var(--primary) / 0.1) 1px, transparent 1px),
     linear-gradient(to bottom, hsl(var(--primary) / 0.1) 1px, transparent 1px);
   animation: grid-scroll 30s linear infinite;
+  height: 200%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
 }
