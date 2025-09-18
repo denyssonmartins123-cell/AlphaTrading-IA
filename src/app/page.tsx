@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Upload, Loader2, BrainCircuit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { ZeusHeader } from '@/components/zeus-header';
+import { AlphaHeader } from '@/components/alpha-header';
 
 type AnalysisResult = {
   analysis: string;
@@ -89,13 +89,16 @@ export default function Home() {
     <div 
       className="flex flex-col min-h-screen bg-background text-foreground"
       style={{
-        backgroundImage: `
-          radial-gradient(circle at 20% 20%, hsl(260 100% 20% / 0.2), transparent 40%),
-          radial-gradient(circle at 80% 70%, hsl(260 100% 20% / 0.2), transparent 40%)
+        background: `
+          radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.3), transparent),
+          radial-gradient(ellipse 80% 50% at 50% 120%, hsl(var(--accent) / 0.3), transparent),
+          hsl(var(--background))
         `,
+        backgroundSize: '200% 200%',
+        animation: 'move-bg 10s ease-in-out infinite',
       }}
     >
-      <ZeusHeader />
+      <AlphaHeader />
       <main className="flex-1 flex flex-col items-center justify-center p-4 text-center">
         <div className="w-full max-w-2xl mx-auto flex flex-col items-center gap-8">
           <Card 
