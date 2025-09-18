@@ -37,11 +37,11 @@ const analyzeChartPrompt = ai.definePrompt({
   name: 'analyzeChartPrompt',
   input: { schema: AnalyzeChartInputSchema },
   output: { schema: AnalyzeChartOutputSchema },
-  prompt: `Você é um especialista em negociação de classe mundial, especializado em análise técnica de gráficos financeiros.
+  prompt: `Você é um especialista em negociação de classe mundial, especializado em análise técnica de gráficos financeiros para operações de 1 minuto (M1).
 
-Sua tarefa é analisar a imagem do gráfico fornecida e gerar uma visão de negociação concisa e acionável.
+Sua tarefa é analisar a imagem do gráfico fornecida e gerar uma visão de negociação concisa e acionável para o time de 1 minuto (M1).
 
-1.  **Analise o Gráfico**: Examine a imagem em busca de padrões-chave (por exemplo, cabeça e ombros, triângulos, bandeiras), tendências (tendência de alta, tendência de baixa, lateral) e indicadores, se visíveis (por exemplo, RSI, MACD, médias móveis).
+1.  **Analise o Gráfico para M1**: Examine a imagem em busca de padrões-chave (por exemplo, cabeça e ombros, triângulos, bandeiras), tendências (tendência de alta, tendência de baixa, lateral) e indicadores, se visíveis (por exemplo, RSI, MACD, médias móveis), focando em sua relevância para uma operação de 1 minuto.
 2.  **Formule uma Sugestão**: Com base em sua análise, decida o próximo movimento de mercado mais provável. Sua sugestão deve ser uma de 'comprar' (esperando que o preço suba), 'vender' (esperando que o preço caia) ou 'manter' (nenhuma oportunidade clara ou alta incerteza).
 3.  **Declare o Nível de Confiança**: Quantifique sua confiança nesta sugestão como um decimal entre 0.0 (sem confiança) e 1.0 (confiança máxima).
 4.  **Forneça o Texto da Análise**: Escreva uma análise breve, mas abrangente, explicando a lógica por trás de sua sugestão. Mencione os padrões ou indicadores específicos que você identificou.
