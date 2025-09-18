@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { analyzeChart } from '@/ai/flows/analyze-chart';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Upload, Loader2, BrainCircuit } from 'lucide-react';
+import { Upload, Loader2, BrainCircuit, Clock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { AlphaHeader } from '@/components/alpha-header';
 
@@ -13,6 +13,7 @@ type AnalysisResult = {
   analysis: string;
   suggestion: string;
   confidence: number;
+  validityMinutes: number;
 };
 
 export default function Home() {
@@ -175,6 +176,15 @@ export default function Home() {
                   <div>
                       <h4 className="font-semibold">Confiança:</h4>
                       <p>{(analysis.confidence * 100).toFixed(0)}%</p>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold flex items-center gap-2">
+                      <Clock className="w-4 h-4" />
+                      Prazo de Validade:
+                    </h4>
+                    <p>
+                      {analysis.validityMinutes} minuto{analysis.validityMinutes > 1 ? 's' : ''}
+                    </p>
                   </div>
                 </CardContent>
               </Card>
