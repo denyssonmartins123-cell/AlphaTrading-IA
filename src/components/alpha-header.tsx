@@ -43,7 +43,7 @@ export const AlphaHeader = ({ onButtonClick }: AlphaHeaderProps) => {
             </h1>
             <p className="text-lg text-muted-foreground">Análises com Inteligência Artificial</p>
         </div>
-        <Button asChild className="shadow-[0_0_15px_hsl(var(--primary)/0.5)] mt-4 animate-button-float hover:shadow-[0_0_25px_hsl(var(--primary)/0.8)] transition-shadow duration-300" onClick={onButtonClick}>
+        <Button asChild className="shadow-[0_0_15px_hsl(var(--primary)/0.5)] mt-4 hover:shadow-[0_0_25px_hsl(var(--primary)/0.8)] transition-shadow duration-300" onClick={onButtonClick}>
             <a href="https://traderoom.broker7k.com" target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="mr-2 h-4 w-4" />
                 Abrir Corretora
