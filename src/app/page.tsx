@@ -91,6 +91,11 @@ export default function Home() {
       <div 
         className="grid-background"
       />
+      <div className="sparkles">
+        {Array.from({ length: 15 }).map((_, i) => (
+          <div key={i} className="spark" />
+        ))}
+      </div>
       <div 
         className="absolute inset-0 w-full h-full"
         style={{
