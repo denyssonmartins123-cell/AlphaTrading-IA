@@ -88,3 +88,21 @@ body {
     background-position: 0% 50%;
   }
 }
+
+@keyframes grid-scroll {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+.grid-background {
+  background-size: 50px 50px;
+  background-image:
+    linear-gradient(to right, hsl(var(--primary) / 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--primary) / 0.1) 1px, transparent 1px);
+  animation: grid-scroll 30s linear infinite;
+}
+
