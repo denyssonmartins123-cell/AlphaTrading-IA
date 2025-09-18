@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { analyzeChart } from '@/ai/flows/analyze-chart';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,54 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
+
+  const audioContextRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    // Inicializa o AudioContext no lado do cliente
+    audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+  }, []);
+
+  const playSound = (type: 'click' | 'success' | 'error') => {
+    const audioContext = audioContextRef.current;
+    if (!audioContext) return;
+
+    if (audioContext.state === 'suspended') {
+      audioContext.resume();
+    }
+
+    if (type === 'click') {
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.2);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.2);
+    } else if (type === 'success') {
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+
+      oscillator.type = 'sine';
+      gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+      
+      oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+      oscillator.frequency.linearRampToValueAtTime(1200, audioContext.currentTime + 0.1);
+      
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.3);
+
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.3);
+    }
+  };
+
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -45,6 +93,9 @@ export default function Home() {
       });
       return;
     }
+
+    playSound('click');
+    
     setLoading(true);
     setAnalysis(null);
     setError(null);
@@ -53,6 +104,7 @@ export default function Home() {
         chartImage: image,
       });
       setAnalysis(result);
+      playSound('success');
     } catch (err) {
       console.error(err);
       setError('Ocorreu um erro ao analisar o gráfico. Tente novamente.');
