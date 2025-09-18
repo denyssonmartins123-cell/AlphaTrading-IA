@@ -164,7 +164,7 @@ export default function Home() {
         <main className="flex-1 flex flex-col items-center justify-center p-4 text-center">
           <div className="w-full max-w-2xl mx-auto flex flex-col items-center gap-8">
             <Card 
-              className="w-full bg-card/50 backdrop-blur-sm border-primary/50 shadow-[0_0_30px_hsl(var(--primary)/0.3)]"
+              className="w-full bg-card/50 backdrop-blur-sm border-primary/50 shadow-[0_0_30px_hsl(var(--primary)/0.3)] animate-pulse-slow"
               onDrop={handleDrop}
               onDragOver={handleDragOver}
             >
@@ -190,7 +190,7 @@ export default function Home() {
                     />
                   ) : (
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                      <Upload className="w-10 h-10 mb-4 text-primary" />
+                      <Upload className="w-10 h-10 mb-4 text-primary animate-bounce" />
                       <p className="mb-2 text-lg font-bold">Enviar imagem do gráfico</p>
                       <p className="text-xs text-muted-foreground">Selecione uma imagem nítida do gráfico</p>
                     </div>
