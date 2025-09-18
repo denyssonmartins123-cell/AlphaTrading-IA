@@ -323,7 +323,7 @@ export default function Home() {
                                 <TableRow className="border-primary/30">
                                     <TableHead className="text-center w-[50px]">Pos.</TableHead>
                                     <TableHead>Usuário</TableHead>
-                                    <TableHead className="text-right">Lucro (USD)</TableHead>
+                                    <TableHead className="text-right">Lucro (BRL)</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -332,7 +332,7 @@ export default function Home() {
                                         <TableCell className="text-center font-bold">{index + 1}</TableCell>
                                         <TableCell>{user.name}</TableCell>
                                         <TableCell className="text-right font-mono flex items-center justify-end gap-2">
-                                            <span>${user.profit.toFixed(2)}</span>
+                                            <span>R${user.profit.toFixed(2)}</span>
                                             {user.change === 'up' && <TrendingUp className="w-4 h-4 text-green-400" />}
                                             {user.change === 'down' && <TrendingDown className="w-4 h-4 text-red-400" />}
                                         </TableCell>
