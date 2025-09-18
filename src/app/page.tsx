@@ -90,17 +90,13 @@ export default function Home() {
     <div className="flex flex-col min-h-screen bg-background text-foreground overflow-hidden">
       <div 
         className="absolute inset-0 w-full h-full grid-background"
-        style={{
-          backgroundSize: '70px 70px',
-        }}
       />
       <div 
         className="absolute inset-0 w-full h-full"
         style={{
           background: `
             radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.3), transparent),
-            radial-gradient(ellipse 80% 50% at 50% 120%, hsl(var(--accent) / 0.3), transparent),
-            hsl(var(--background))
+            radial-gradient(ellipse 80% 50% at 50% 120%, hsl(var(--accent) / 0.3), transparent)
           `,
           backgroundSize: '200% 200%',
           animation: 'move-bg 10s ease-in-out infinite',
