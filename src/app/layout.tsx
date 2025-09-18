@@ -4,8 +4,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'Alpha Trading IA 1.0',
-  description: 'Sinais financeiros exclusivos para a corretora Broker7K.',
+  title: 'Zeus Trading IA 2.0',
+  description: 'Análises com Inteligência Artificial',
 };
 
 export default function RootLayout({

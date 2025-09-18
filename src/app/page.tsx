@@ -1,85 +1,175 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import type { UserProfile, TradingSignal } from '@/lib/types';
-import { MOCK_SIGNALS } from '@/lib/mock-data';
-import { AlphaHeader } from '@/components/alpha-header';
-import { UserProfileForm } from '@/components/user-profile-form';
-import { RealTimeSignals } from '@/components/real-time-signals';
-import { SignalHistory } from '@/components/signal-history';
-import { BrokerLinkButton } from '@/components/broker-link-button';
-import { subMinutes } from 'date-fns';
+import { useState, useCallback } from 'react';
+import Image from 'next/image';
+import { analyzeChart } from '@/ai/flows/analyze-chart';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Upload, Loader2, BrainCircuit } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { ZeusHeader } from '@/components/zeus-header';
+
+type AnalysisResult = {
+  analysis: string;
+  suggestion: string;
+  confidence: number;
+};
 
 export default function Home() {
-  const [userProfile, setUserProfile] = useState<UserProfile>({
-    riskProfile: 'moderate',
-    tradingPreferences: 'Prefers technology stocks and short-term trades.',
-  });
-  const [realTimeSignals, setRealTimeSignals] = useState<TradingSignal[]>([]);
-  const [historySignals, setHistorySignals] = useState<TradingSignal[]>([]);
-  const [signalIndex, setSignalIndex] = useState(0);
+  const [image, setImage] = useState<string | null>(null);
+  const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
 
-  useEffect(() => {
-    // Initialize with some history
-    setHistorySignals(MOCK_SIGNALS.slice(5, 10).map(signal => ({...signal, signalTime: subMinutes(new Date(), 65).toISOString()})));
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImage(reader.result as string);
+        setAnalysis(null);
+        setError(null);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
-    const signalInterval = setInterval(() => {
-      setSignalIndex(prevIndex => {
-        const newIndex = (prevIndex + 1) % 5; // Cycle through first 5 mock signals
-        const newSignal = {
-          ...MOCK_SIGNALS[newIndex],
-          id: `${MOCK_SIGNALS[newIndex].id}-${Date.now()}`, // Ensure unique id for each instance
-          signalTime: new Date().toISOString(),
-        };
-        setRealTimeSignals(prevSignals => [newSignal, ...prevSignals]);
-        return newIndex;
+  const handleAnalyze = useCallback(async () => {
+    if (!image) {
+      toast({
+        title: 'Nenhuma imagem selecionada',
+        description: 'Por favor, envie uma imagem do gráfico para analisar.',
+        variant: 'destructive',
       });
-    }, 15000); // New signal every 15 seconds
-
-    const historyInterval = setInterval(() => {
-      const now = new Date();
-      const oneHourAgo = subMinutes(now, 60);
-      
-      setRealTimeSignals(prevSignals => {
-        const recentSignals = prevSignals.filter(s => new Date(s.signalTime) > oneHourAgo);
-        const oldSignals = prevSignals.filter(s => new Date(s.signalTime) <= oneHourAgo);
-
-        if(oldSignals.length > 0) {
-          setHistorySignals(prevHistory => [...oldSignals, ...prevHistory]);
-        }
-        
-        return recentSignals;
+      return;
+    }
+    setLoading(true);
+    setAnalysis(null);
+    setError(null);
+    try {
+      const result = await analyzeChart({
+        chartImage: image,
       });
-    }, 60000); // Check every minute
+      setAnalysis(result);
+    } catch (err) {
+      console.error(err);
+      setError('Ocorreu um erro ao analisar o gráfico. Tente novamente.');
+      toast({
+        title: 'Erro na Análise',
+        description: 'Não foi possível se conectar ao serviço de IA. Por favor, verifique sua conexão e tente novamente.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [image, toast]);
 
-    return () => {
-      clearInterval(signalInterval);
-      clearInterval(historyInterval);
-    };
-  }, []);
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      const file = e.dataTransfer.files[0];
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImage(reader.result as string);
+        setAnalysis(null);
+        setError(null);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+  
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <AlphaHeader />
-      <main className="flex-1 w-full max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 items-start">
-          <div className="xl:col-span-2 flex flex-col gap-8">
-            <RealTimeSignals
-              signals={realTimeSignals}
-              userProfile={userProfile}
-            />
-            <SignalHistory signals={historySignals} />
-          </div>
+    <div 
+      className="flex flex-col min-h-screen bg-background text-foreground"
+      style={{
+        backgroundImage: `
+          radial-gradient(circle at 20% 20%, hsl(260 100% 20% / 0.2), transparent 40%),
+          radial-gradient(circle at 80% 70%, hsl(260 100% 20% / 0.2), transparent 40%)
+        `,
+      }}
+    >
+      <ZeusHeader />
+      <main className="flex-1 flex flex-col items-center justify-center p-4 text-center">
+        <div className="w-full max-w-2xl mx-auto flex flex-col items-center gap-8">
+          <Card 
+            className="w-full bg-card/50 backdrop-blur-sm border-primary/50 shadow-[0_0_30px_hsl(var(--primary)/0.3)]"
+            onDrop={handleDrop}
+            onDragOver={handleDragOver}
+          >
+            <CardContent className="p-6">
+              <input
+                type="file"
+                id="imageUpload"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="hidden"
+              />
+              <label
+                htmlFor="imageUpload"
+                className="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed border-primary/50 rounded-lg cursor-pointer hover:bg-primary/10 transition-colors"
+              >
+                {image ? (
+                  <Image
+                    src={image}
+                    alt="Gráfico enviado"
+                    width={500}
+                    height={250}
+                    className="object-contain h-full w-full p-2"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                    <Upload className="w-10 h-10 mb-4 text-primary" />
+                    <p className="mb-2 text-lg font-bold">Enviar imagem do gráfico</p>
+                    <p className="text-xs text-muted-foreground">Selecione uma imagem nítida do gráfico</p>
+                  </div>
+                )}
+              </label>
+            </CardContent>
+          </Card>
 
-          <div className="xl:col-span-1">
-            <UserProfileForm
-              userProfile={userProfile}
-              onProfileChange={setUserProfile}
-            />
-          </div>
+          <Button onClick={handleAnalyze} disabled={loading || !image} size="lg" className="w-full max-w-md text-lg font-bold shadow-[0_0_20px_hsl(var(--primary)/0.5)]">
+            {loading ? (
+              <>
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                Analisando...
+              </>
+            ) : (
+              'Analisar Gráfico'
+            )}
+          </Button>
+
+          {error && <p className="text-red-500">{error}</p>}
+          
+          {analysis && (
+            <Card className="w-full bg-card/50 backdrop-blur-sm border-primary/50 shadow-[0_0_30px_hsl(var(--primary)/0.3)]">
+              <CardContent className="p-6 text-left space-y-4">
+                <div>
+                    <h3 className="text-xl font-bold text-primary flex items-center gap-2">
+                        <BrainCircuit />
+                        Análise da IA
+                    </h3>
+                    <p className="text-muted-foreground">{analysis.analysis}</p>
+                </div>
+                <div>
+                    <h4 className="font-semibold">Sugestão:</h4>
+                    <p>{analysis.suggestion}</p>
+                </div>
+                <div>
+                    <h4 className="font-semibold">Confiança:</h4>
+                    <p>{(analysis.confidence * 100).toFixed(0)}%</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </main>
-      <BrokerLinkButton />
     </div>
   );
 }
