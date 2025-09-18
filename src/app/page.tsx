@@ -5,16 +5,35 @@ import Image from 'next/image';
 import { analyzeChart } from '@/ai/flows/analyze-chart';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Upload, Loader2, BrainCircuit, Clock } from 'lucide-react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Upload, Loader2, BrainCircuit, Clock, Trophy, TrendingUp, TrendingDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { AlphaHeader } from '@/components/alpha-header';
 
 type AnalysisResult = {
   analysis: string;
-  suggestion: string;
+  suggestion: 'comprar' | 'vender' | 'manter';
   confidence: number;
   validityMinutes: number;
 };
+
+type UserRank = {
+  id: number;
+  name: string;
+  profit: number;
+  change: 'up' | 'down' | 'same';
+};
+
+const generateRanking = (numUsers: number): UserRank[] => {
+  return Array.from({ length: numUsers }, (_, i) => ({
+    id: i + 1,
+    name: `Usuário #${Math.floor(Math.random() * 9000) + 1000}`,
+    profit: Math.floor(Math.random() * 1500) + 200,
+    change: 'same',
+  })).sort((a, b) => b.profit - a.profit);
+};
+
 
 export default function Home() {
   const [image, setImage] = useState<string | null>(null);
@@ -22,12 +41,39 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
+  const [ranking, setRanking] = useState<UserRank[]>([]);
+
+  useEffect(() => {
+    setRanking(generateRanking(10));
+
+    const interval = setInterval(() => {
+      setRanking(prevRanking => {
+        const newRanking = prevRanking.map(user => {
+          const profitChange = (Math.random() - 0.45) * 50;
+          const newProfit = Math.max(0, user.profit + profitChange);
+          return {
+            ...user,
+            profit: newProfit,
+            change: profitChange > 1 ? 'up' : profitChange < -1 ? 'down' : 'same',
+          };
+        }).sort((a, b) => b.profit - a.profit);
+
+        return newRanking.map((user, index) => ({ ...user, id: index + 1 }));
+      });
+    }, 4000); // Update every 4 seconds
+
+    return () => clearInterval(interval);
+  }, []);
 
   const audioContextRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
     // Inicializa o AudioContext no lado do cliente
-    audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    try {
+      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    } catch (e) {
+      console.error("Web Audio API is not supported in this browser");
+    }
   }, []);
 
   const playSound = (type: 'click' | 'success' | 'error') => {
@@ -138,6 +184,19 @@ export default function Home() {
     e.stopPropagation();
   };
 
+  const getSuggestionClass = (suggestion: AnalysisResult['suggestion']) => {
+    switch (suggestion) {
+      case 'comprar':
+        return 'text-green-400';
+      case 'vender':
+        return 'text-red-400';
+      case 'manter':
+        return 'text-yellow-400';
+      default:
+        return 'text-foreground';
+    }
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground overflow-hidden">
       <div 
@@ -161,88 +220,130 @@ export default function Home() {
       />
       <div className="relative z-10 flex flex-col min-h-screen">
         <AlphaHeader />
-        <main className="flex-1 flex flex-col items-center justify-center p-4 text-center">
-          <div className="w-full max-w-2xl mx-auto flex flex-col items-center gap-8">
-            <Card 
-              className="w-full bg-card/50 backdrop-blur-sm border-primary/50 shadow-[0_0_30px_hsl(var(--primary)/0.3)] animate-pulse-slow"
-              onDrop={handleDrop}
-              onDragOver={handleDragOver}
-            >
-              <CardContent className="p-6">
-                <input
-                  type="file"
-                  id="imageUpload"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="hidden"
-                />
-                <label
-                  htmlFor="imageUpload"
-                  className="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed border-primary/50 rounded-lg cursor-pointer hover:bg-primary/10 transition-colors"
+        <main className="flex-1 flex flex-col items-center p-4 text-center">
+          <Tabs defaultValue="analysis" className="w-full max-w-2xl mx-auto">
+            <TabsList className="grid w-full grid-cols-2 bg-card/50 backdrop-blur-sm border-primary/50">
+              <TabsTrigger value="analysis">Análise de IA</TabsTrigger>
+              <TabsTrigger value="ranking">Ranking Diário</TabsTrigger>
+            </TabsList>
+            <TabsContent value="analysis" className="mt-6">
+              <div className="w-full flex flex-col items-center gap-8">
+                <Card 
+                  className="w-full bg-card/50 backdrop-blur-sm border-primary/50 shadow-[0_0_30px_hsl(var(--primary)/0.3)] animate-pulse-slow"
+                  onDrop={handleDrop}
+                  onDragOver={handleDragOver}
                 >
-                  {image ? (
-                    <Image
-                      src={image}
-                      alt="Gráfico enviado"
-                      width={500}
-                      height={250}
-                      className="object-contain h-full w-full p-2"
+                  <CardContent className="p-6">
+                    <input
+                      type="file"
+                      id="imageUpload"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="hidden"
                     />
+                    <label
+                      htmlFor="imageUpload"
+                      className="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed border-primary/50 rounded-lg cursor-pointer hover:bg-primary/10 transition-colors"
+                    >
+                      {image ? (
+                        <Image
+                          src={image}
+                          alt="Gráfico enviado"
+                          width={500}
+                          height={250}
+                          className="object-contain h-full w-full p-2"
+                        />
+                      ) : (
+                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                          <Upload className="w-10 h-10 mb-4 text-primary animate-bounce" />
+                          <p className="mb-2 text-lg font-bold">Enviar imagem do gráfico</p>
+                          <p className="text-xs text-muted-foreground">Arraste e solte ou clique para selecionar</p>
+                        </div>
+                      )}
+                    </label>
+                  </CardContent>
+                </Card>
+
+                <Button onClick={handleAnalyze} disabled={loading || !image} size="lg" className="w-full max-w-md text-lg font-bold shadow-[0_0_20px_hsl(var(--primary)/0.5)]">
+                  {loading ? (
+                    <>
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                      Analisando...
+                    </>
                   ) : (
-                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                      <Upload className="w-10 h-10 mb-4 text-primary animate-bounce" />
-                      <p className="mb-2 text-lg font-bold">Enviar imagem do gráfico</p>
-                      <p className="text-xs text-muted-foreground">Selecione uma imagem nítida do gráfico</p>
-                    </div>
+                    'Analisar Gráfico'
                   )}
-                </label>
-              </CardContent>
-            </Card>
+                </Button>
 
-            <Button onClick={handleAnalyze} disabled={loading || !image} size="lg" className="w-full max-w-md text-lg font-bold shadow-[0_0_20px_hsl(var(--primary)/0.5)]">
-              {loading ? (
-                <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  Analisando...
-                </>
-              ) : (
-                'Analisar Gráfico'
-              )}
-            </Button>
-
-            {error && <p className="text-red-500">{error}</p>}
-            
-            {analysis && (
-              <Card className="w-full bg-card/50 backdrop-blur-sm border-primary/50 shadow-[0_0_30px_hsl(var(--primary)/0.3)]">
-                <CardContent className="p-6 text-left space-y-4">
-                  <div>
-                      <h3 className="text-xl font-bold text-primary flex items-center gap-2">
-                          <BrainCircuit />
-                          Análise da IA
-                      </h3>
-                      <p className="text-muted-foreground">{analysis.analysis}</p>
-                  </div>
-                  <div>
-                      <h4 className="font-semibold">Sugestão:</h4>
-                      <p>{analysis.suggestion}</p>
-                  </div>
-                  <div>
-                      <h4 className="font-semibold">Confiança:</h4>
-                      <p>{(analysis.confidence * 100).toFixed(0)}%</p>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold flex items-center gap-2">
-                      <Clock className="w-4 h-4" />
-                      Prazo de Validade:
-                    </h4>
-                    <p>
-                      {analysis.validityMinutes} minuto{analysis.validityMinutes > 1 ? 's' : ''}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
+                {error && <p className="text-red-500">{error}</p>}
+                
+                {analysis && (
+                  <Card className="w-full bg-card/50 backdrop-blur-sm border-primary/50 shadow-[0_0_30px_hsl(var(--primary)/0.3)]">
+                    <CardContent className="p-6 text-left space-y-4">
+                      <div>
+                          <h3 className="text-xl font-bold text-primary flex items-center gap-2">
+                              <BrainCircuit />
+                              Análise da IA
+                          </h3>
+                          <p className="text-muted-foreground mt-2">{analysis.analysis}</p>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                        <div className="bg-card/70 p-3 rounded-lg">
+                            <h4 className="font-semibold text-sm text-muted-foreground">Sugestão</h4>
+                            <p className={`text-lg font-bold ${getSuggestionClass(analysis.suggestion)}`}>{analysis.suggestion.toUpperCase()}</p>
+                        </div>
+                        <div className="bg-card/70 p-3 rounded-lg">
+                            <h4 className="font-semibold text-sm text-muted-foreground">Confiança</h4>
+                            <p className="text-lg font-bold">{(analysis.confidence * 100).toFixed(0)}%</p>
+                        </div>
+                        <div className="bg-card/70 p-3 rounded-lg">
+                          <h4 className="font-semibold text-sm text-muted-foreground flex items-center justify-center gap-1">
+                            <Clock className="w-4 h-4" />
+                            Validade
+                          </h4>
+                          <p className="text-lg font-bold">
+                            {analysis.validityMinutes} min
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            </TabsContent>
+            <TabsContent value="ranking" className="mt-6">
+                <Card className="w-full bg-card/50 backdrop-blur-sm border-primary/50 shadow-[0_0_30px_hsl(var(--primary)/0.3)]">
+                    <CardContent className="p-6">
+                        <h3 className="text-xl font-bold text-primary flex items-center gap-2 mb-4">
+                            <Trophy />
+                            Ranking Diário de Lucros
+                        </h3>
+                        <Table>
+                            <TableHeader>
+                                <TableRow className="border-primary/30">
+                                    <TableHead className="text-center w-[50px]">Pos.</TableHead>
+                                    <TableHead>Usuário</TableHead>
+                                    <TableHead className="text-right">Lucro (USD)</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {ranking.map((user, index) => (
+                                    <TableRow key={user.name} className="border-primary/20">
+                                        <TableCell className="text-center font-bold">{index + 1}</TableCell>
+                                        <TableCell>{user.name}</TableCell>
+                                        <TableCell className="text-right font-mono flex items-center justify-end gap-2">
+                                            <span>${user.profit.toFixed(2)}</span>
+                                            {user.change === 'up' && <TrendingUp className="w-4 h-4 text-green-400" />}
+                                            {user.change === 'down' && <TrendingDown className="w-4 h-4 text-red-400" />}
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+            </TabsContent>
+          </Tabs>
         </main>
       </div>
     </div>
