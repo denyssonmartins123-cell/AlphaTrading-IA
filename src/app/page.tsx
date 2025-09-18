@@ -26,12 +26,14 @@ type UserRank = {
 };
 
 const generateRanking = (numUsers: number): UserRank[] => {
-  return Array.from({ length: numUsers }, (_, i) => ({
+  // Use a separate function to avoid hydration mismatch
+  const randomUsers = Array.from({ length: numUsers }, (_, i) => ({
     id: i + 1,
-    name: `Usuário #${Math.floor(Math.random() * 9000) + 1000}`,
+    name: `User #${Math.floor(Math.random() * 9000) + 1000}`,
     profit: Math.floor(Math.random() * 1500) + 200,
-    change: 'same',
-  })).sort((a, b) => b.profit - a.profit);
+    change: 'same' as 'up' | 'down' | 'same',
+  }));
+  return randomUsers.sort((a, b) => b.profit - a.profit);
 };
 
 
@@ -44,6 +46,7 @@ export default function Home() {
   const [ranking, setRanking] = useState<UserRank[]>([]);
 
   useEffect(() => {
+    // Moved the generation logic inside useEffect to run only on the client
     setRanking(generateRanking(10));
 
     const interval = setInterval(() => {
@@ -68,7 +71,7 @@ export default function Home() {
   const audioContextRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
-    // Inicializa o AudioContext no lado do cliente
+    // Initialize AudioContext on the client-side
     try {
       audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
     } catch (e) {
