@@ -1,11 +1,11 @@
 'use server';
 
 /**
- * @fileOverview Analyzes a trading chart image and provides a trading suggestion.
+ * @fileOverview Analisa uma imagem de gráfico de negociação e fornece uma sugestão de negociação.
  *
- * - analyzeChart - A function that handles the chart analysis.
- * - AnalyzeChartInput - The input type for the analyzeChart function.
- * - AnalyzeChartOutput - The return type for the analyzeChart function.
+ * - analyzeChart - Uma função que lida com a análise do gráfico.
+ * - AnalyzeChartInput - O tipo de entrada para a função analyzeChart.
+ * - AnalyzeChartOutput - O tipo de retorno para a função analyzeChart.
  */
 
 import { ai } from '@/ai/genkit';
@@ -15,15 +15,15 @@ const AnalyzeChartInputSchema = z.object({
   chartImage: z
     .string()
     .describe(
-      "A screenshot of a trading chart, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+      "Uma captura de tela de um gráfico de negociação, como um URI de dados que deve incluir um tipo MIME e usar a codificação Base64. Formato esperado: 'data:<mimetype>;base64,<encoded_data>'."
     ),
 });
 export type AnalyzeChartInput = z.infer<typeof AnalyzeChartInputSchema>;
 
 const AnalyzeChartOutputSchema = z.object({
-  analysis: z.string().describe('A detailed analysis of the provided trading chart, identifying patterns, trends, and key indicators.'),
-  suggestion: z.enum(['buy', 'sell', 'hold']).describe("The trading suggestion based on the analysis: 'buy', 'sell', or 'hold'."),
-  confidence: z.number().min(0).max(1).describe('The confidence level of the suggestion, from 0.0 to 1.0.'),
+  analysis: z.string().describe('Uma análise detalhada do gráfico de negociação fornecido, identificando padrões, tendências e indicadores-chave.'),
+  suggestion: z.enum(['comprar', 'vender', 'manter']).describe("A sugestão de negociação com base na análise: 'comprar', 'vender' ou 'manter'."),
+  confidence: z.number().min(0).max(1).describe('O nível de confiança da sugestão, de 0.0 a 1.0.'),
 });
 export type AnalyzeChartOutput = z.infer<typeof AnalyzeChartOutputSchema>;
 
@@ -37,16 +37,16 @@ const analyzeChartPrompt = ai.definePrompt({
   name: 'analyzeChartPrompt',
   input: { schema: AnalyzeChartInputSchema },
   output: { schema: AnalyzeChartOutputSchema },
-  prompt: `You are a world-class trading expert specializing in technical analysis of financial charts.
+  prompt: `Você é um especialista em negociação de classe mundial, especializado em análise técnica de gráficos financeiros.
 
-Your task is to analyze the provided chart image and generate a concise, actionable trading insight.
+Sua tarefa é analisar a imagem do gráfico fornecida e gerar uma visão de negociação concisa e acionável.
 
-1.  **Analyze the Chart**: Examine the image for key patterns (e.g., head and shoulders, triangles, flags), trends (uptrend, downtrend, sideways), and indicators if visible (e.g., RSI, MACD, moving averages).
-2.  **Formulate a Suggestion**: Based on your analysis, decide on the most probable next market move. Your suggestion must be one of 'buy' (expecting the price to rise), 'sell' (expecting the price to fall), or 'hold' (no clear opportunity or high uncertainty).
-3.  **State Confidence Level**: Quantify your confidence in this suggestion as a decimal between 0.0 (no confidence) and 1.0 (highest confidence).
-4.  **Provide Analysis Text**: Write a brief but comprehensive analysis explaining the rationale behind your suggestion. Mention the specific patterns or indicators you identified.
+1.  **Analise o Gráfico**: Examine a imagem em busca de padrões-chave (por exemplo, cabeça e ombros, triângulos, bandeiras), tendências (tendência de alta, tendência de baixa, lateral) e indicadores, se visíveis (por exemplo, RSI, MACD, médias móveis).
+2.  **Formule uma Sugestão**: Com base em sua análise, decida o próximo movimento de mercado mais provável. Sua sugestão deve ser uma de 'comprar' (esperando que o preço suba), 'vender' (esperando que o preço caia) ou 'manter' (nenhuma oportunidade clara ou alta incerteza).
+3.  **Declare o Nível de Confiança**: Quantifique sua confiança nesta sugestão como um decimal entre 0.0 (sem confiança) e 1.0 (confiança máxima).
+4.  **Forneça o Texto da Análise**: Escreva uma análise breve, mas abrangente, explicando a lógica por trás de sua sugestão. Mencione os padrões ou indicadores específicos que você identificou.
 
-Chart Image:
+Imagem do Gráfico:
 {{media url=chartImage}}
 `,
 });
@@ -59,6 +59,11 @@ const analyzeChartFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await analyzeChartPrompt(input);
+    if(output){
+        if(output.suggestion === 'buy') output.suggestion = 'comprar';
+        if(output.suggestion === 'sell') output.suggestion = 'vender';
+        if(output.suggestion === 'hold') output.suggestion = 'manter';
+    }
     return output!;
   }
 );
